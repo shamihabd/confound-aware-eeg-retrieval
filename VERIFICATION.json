@@ -1,0 +1,40 @@
+{
+  "aggregate_verification": "PASS",
+  "reported_values_checked": 16,
+  "test_suite": "5 passed",
+  "training_replication": "Not attempted; raw EEG and exact GPU/software stack required",
+  "methods": "Recomputed from completed cohort summary CSVs and earlier 5-participant rating file",
+  "calculated_results": {
+    "within_top5_pct": 16.150687600042378,
+    "spectral_ridge_top5_pct": 8.975475864235149,
+    "raw_stat_ridge_top5_pct": 8.46414579401643,
+    "standardized_stat_ridge_top5_pct": 4.1445682044862355,
+    "chance_top5_pct": 4.03290276447781,
+    "eegnet_minus_spectral_top5_pp": 7.1752117358072285,
+    "eegnet_minus_spectral_top5_pp_CI95": [
+      5.919138534897763,
+      8.431284936716695
+    ],
+    "confound_random_top1_pct": 26.66585741811527,
+    "confound_joint_top1_pct": 26.515947047415956,
+    "confound_joint_minus_random_top1_pp": -0.14991037069931384,
+    "loso_top5_pct": 4.0306528901320835,
+    "within_minus_loso_top5_pp": 12.120034709910293,
+    "within_minus_loso_top5_pp_CI95": [
+      10.406513618540595,
+      13.833555801279992
+    ],
+    "human_mean_relevance": 2.42962962962963,
+    "human_nonexact_mean_relevance": 1.9215686274509807,
+    "human_ndcg_at_3": 0.9016097623305791,
+    "human_fleiss_kappa": 0.25789225694989787,
+    "human_exact_pairs": 11,
+    "human_queries": 15,
+    "human_pairs": 45,
+    "human_ratings": 135,
+    "human_ndcg_ci95": [
+      0.8399633866449795,
+      0.9575948952006211
+    ]
+  }
+}

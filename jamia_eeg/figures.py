@@ -115,16 +115,22 @@ def make_figures(folder,out):
     axs[1].set_xlabel('Within − LOSO (percentage points)')
     fig.tight_layout();save(fig,'Figure4_Matched_Bank_LOSO.png')
     # Figure 5: 135 original rating scores and model/relevance relationship.
+    rating_colors = ['#708090', '#C58A55', '#7A9E8E', '#A87C79']
     fig,axs=plt.subplots(1,2,figsize=(10,4))
     for i,(name,selected) in enumerate([('Exact',h[h.exact_gold_match.astype(bool)]),('Nonidentical',h[~h.exact_gold_match.astype(bool)])]):
         ratings=selected[['rater_1','rater_2','rater_3']].to_numpy().ravel()
         counts=np.array([(ratings==v).mean() for v in (1,2,3,4)])
         bottom=0
-        for rating,share in zip((1,2,3,4),counts):axs[0].bar(name,share*100,bottom=bottom*100,label=f'Rating {rating}' if i==0 else None);bottom+=share
-    axs[0].set_ylabel('Rating distribution (%)');axs[0].legend()
+        for rating,share in zip((1,2,3,4),counts):
+            axs[0].bar(name,share*100,bottom=bottom*100,
+                       color=rating_colors[rating-1],
+                       label=str(rating) if i==0 else None)
+            bottom+=share
+    axs[0].set_ylabel('Rating distribution (%)')
+    axs[0].legend(title='Rating', loc='upper center', bbox_to_anchor=(0.5, -0.12), ncol=4, frameon=False)
     ratings=h[['rater_1','rater_2','rater_3']].mean(axis=1)
     exact=h.exact_gold_match.astype(bool)
-    axs[1].scatter(h.loc[~exact,'model_cosine'],ratings[~exact],label='Nonidentical')
-    axs[1].scatter(h.loc[exact,'model_cosine'],ratings[exact],label='Exact match')
+    axs[1].scatter(h.loc[~exact,'model_cosine'],ratings[~exact],color='#7A9E8E',label='Nonidentical')
+    axs[1].scatter(h.loc[exact,'model_cosine'],ratings[exact],color='#C58A55',label='Exact match')
     axs[1].set_xlabel('Model cosine similarity');axs[1].set_ylabel('Mean human relevance (1–4)');axs[1].legend()
     fig.tight_layout();save(fig,'Figure5_Human_Relevance.png')

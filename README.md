@@ -4,7 +4,7 @@ Research code for *Confound-Aware Evaluation of EEG-to-Sentence Retrieval: Nonse
 
 This repository implements the ZuCo2 **18-participant** analyses: EEGNet-BN retrieval with sentence-identity-disjoint within-participant splits; paired Welch spectral and channel-statistic Ridge baselines; length/duration candidate matching; leave-one-participant-out (LOSO) training and equal-bank comparison; and the separate five-participant pilot human-relevance analysis.
 
-## Reproduce the reported aggregate statistics first
+## Verify the reported numerical results
 
 Python 3.10+ is recommended. In a fresh environment:
 
@@ -15,19 +15,19 @@ pip install -r requirements.txt
 python -m jamia_eeg.cli verify --results reference_results
 ```
 
-The verifier recomputes the main reported numbers from five archived *aggregate* CSV files and independently checks participant-level aggregation and paired differences. It does not retrain a neural network. Expected result: `PASS`.
+The verifier recomputes 16 headline numerical results from the archived run-level summaries and human-rating records, including participant-level aggregation and paired differences. Expected result: `PASS`. This verification uses the archived results and does not require model retraining.
 
-To generate numerical tables and new plots from the same aggregate files:
+To regenerate the four main tables and five figures from the same archived files:
 
 ```bash
 python -m jamia_eeg.cli paper-tables-figures --results reference_results --out outputs/paper
 ```
 
-These plots reproduce the data relationships and measurements, not the exact graphic layout of the submitted manuscript. The output does not replace the archived submission figures.
+The generated plots reproduce the reported data and relationships; graphical layout may differ from the manuscript.
 
-## Dataset and end-to-end experiments
+## Dataset and experimental workflow
 
-Obtain ZuCo 2.0 under its own terms. No raw EEG, pretrained model weights, or personal Drive links are included. The expected local structure is:
+Obtain the [ZuCo 2.0 dataset](https://osf.io/2urht/) from its original archive under its own terms (see the [dataset publication](https://aclanthology.org/2020.lrec-1.18/)). Raw EEG recordings and trained EEG model checkpoints are not redistributed in this repository. Archived run-level result summaries and de-identified human relevance ratings are provided in `reference_results/`. The expected local structure is:
 
 ```text
 data/ZuCo2/
@@ -37,7 +37,7 @@ data/ZuCo2/
 
 The analysis expects MATLAB HDF5 files with `sentenceData/rawData` and `sentenceData/content` (or `sentences`) and 105-channel processed EEG arrays. Check that your release's raw MAT files have this structure before starting the compute-intensive steps.
 
-Full experiment sequence (requires raw data, frozen sentence encoder, CPU/GPU time, and saved outputs from prior stages):
+Model training and evaluation workflow (requires the original data, frozen sentence encoder, CPU/GPU time, and saved outputs from prior stages):
 
 ```bash
 # (1) Train 18 participants x 5 sentence-disjoint splits (90 models).
@@ -56,9 +56,11 @@ python -m jamia_eeg.cli train-loso --zuco2 data/ZuCo2 --within outputs/within --
 python -m jamia_eeg.cli matched-loso --within outputs/within --loso-root outputs/loso_saved --out outputs/matched_loso
 ```
 
-Use `--subjects`, `--held-out`, `--seeds`, and `--max-new` to run smaller subsets. The original Task 07 YAC seed-0 pilot may be supplied via `--pilot-dir` (the directory containing its metrics and saved matrices) to preserve the original 90-run provenance. Without that directory, the code trains YAC seed 0 again and will not reproduce its archived floating-point outputs exactly.
+Use `--subjects`, `--held-out`, `--seeds`, and `--max-new` where supported to run smaller subsets. Run `python -m jamia_eeg.cli <command> --help` for command-specific options. The original Task 07 YAC seed-0 pilot may be supplied via `--pilot-dir` (the directory containing its metrics and saved matrices) to preserve the original 90-run provenance. Without that directory, the code trains YAC seed 0 again and will not reproduce its archived floating-point outputs exactly.
 
-The saved result summaries in `reference_results/` reflect the completed manuscript evaluations; they are the authoritative source for the bundled verification. The reusable training code is a portable transcription of the original notebooks, not a byte-for-byte copy. Fresh GPU training may vary with library versions, hardware, seed handling, and FP32/BF16 precision. Numerical equality of all model predictions has **not** been established by a full retraining on a separate machine.
+The analysis code has been adapted from the original research notebooks into a standalone Python package. The archived summaries in `reference_results/` support verification of the reported numerical results. Fresh training may produce numerical differences depending on hardware, software versions, random seeds, and computational precision. A complete retraining of all 18 participants has not been performed following the conversion to the standalone package.
+
+The training and evaluation commands above write new run-level outputs. The reporting and verification commands use the archived summaries by default; aggregation of newly generated runs into the corresponding cohort-summary CSV format is a separate step and is not automated by these commands. See [Reproducibility and verification](REPRODUCIBILITY_NOTES.md) for further details.
 
 ## Protocol particulars
 
@@ -83,10 +85,10 @@ The saved result summaries in `reference_results/` reflect the completed manuscr
 | `human.py` | HumanEval one-click pilot reanalysis |
 | `report.py` / `figures.py` | Final tables and figure calculations |
 
-Task 05 and 06 were audit/reanalysis notebooks; they remain research-history material rather than being presented as confirmatory training. Original troubleshooting cells, Colab mounts, Drive paths, image outputs, and recovery archives are not part of this package.
+The source mapping covers the training, evaluation, and reporting workflows included in this package. Earlier audit and reanalysis notebooks (Tasks 05 and 06) and other historical diagnostics are discussed separately in the manuscript and are not bundled here. Notebook-specific setup, troubleshooting cells, personal Drive paths, and original recovery archives are also omitted.
 
 ## Code and privacy
 
-No private Google Drive credentials or raw EEG recordings are included. `reference_results/` contains only aggregate experiment summaries and de-identified numerical rating records. `.gitignore` excludes local datasets, model checkpoints, and run artifacts. Check the license and consent terms of any additional files before publishing them.
+No private Google Drive credentials or raw EEG recordings are included. `reference_results/` contains archived run-level experiment summaries and de-identified numerical rating records. `.gitignore` excludes local datasets, model checkpoints, and run artifacts. Check the license and consent terms of any additional files before publishing them.
 
 Do not infer clinical communication capability or generalization to unseen sentences from these analyses. The paper tests EEG retrieval under the stated conditions.

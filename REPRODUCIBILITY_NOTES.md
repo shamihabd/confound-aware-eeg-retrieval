@@ -1,11 +1,15 @@
 # Reproducibility and verification
 
-The completed summary CSVs packaged here come from the archived Task 10, 11, 12, and 13 results and the separate earlier human-rating pilot. `python -m jamia_eeg.cli verify` independently recomputes the 16 headline metrics from those saved summaries. The verification does **not** rerun training.
+The repository includes archived run-level result summaries from Tasks 10–13 and de-identified ratings from the human evaluation pilot. The command `python -m jamia_eeg.cli verify` recomputes and verifies 16 headline numerical results using these archived summaries. The reporting scripts regenerate the main tables and figures without requiring model retraining.
 
-This repository is intended to preserve the analysis logic. Differences from the Colab notebooks are limited to path configuration, command-line orchestration, removal of runtime-specific setup/diagnostics, and portable file handling. The missing `SentenceTransformer` import in the extracted Task 10 module has been restored. The unused Colab temporary-copy branch in Task 11 has been removed without changing feature equations or spectral parameters.
+The analysis code has been adapted from the original research notebooks into a standalone Python package, with configurable paths, command-line interfaces, and portable file handling while preserving the intended experimental protocols and analysis logic.
 
-The original Task 10 research archive reuses the Task 07 YAC/seed0 pilot; use the optional `--pilot-dir` when reproducing its provenance. The Task 14 recovery used BF16 for some folds; strict bitwise reproducibility depends on available GPU and library versions. The original saved LOSO matrices are not bundled.
+For reproducing the original Task 10 workflow, the optional `--pilot-dir` argument supports reuse of the Task 07 YAC/seed0 pilot results. Some LOSO recovery runs in Task 14 used BF16 precision. Numerical results from fresh training may vary with hardware, software versions, random seeds, and computational precision.
 
-The code package has been syntax-checked and given small synthetic protocol tests; no complete 18-participant retraining was run in the packaging environment. Expect complete retraining and fresh model comparison to require substantial compute.
+The package has undergone syntax checks, numerical verification, and synthetic protocol testing. A complete 18-participant retraining has not been performed following the conversion to the standalone package.
 
-Reference summaries can verify reported numbers; independent reconstruction of each score also requires the original MAT inputs, SBERT target cache, trained model checkpoints or saved cosine matrices, and exact software setup.
+Archived summaries support verification of the reported numerical results. Fresh training and evaluation require the original [ZuCo 2.0 data](https://osf.io/2urht/), frozen sentence encoder, and specified software dependencies. Exact reconstruction of the original trial-level predictions would require the corresponding archived embeddings and trained checkpoints or saved score matrices, which are not bundled in this repository.
+
+The training and evaluation commands produce fresh run-level outputs. The reporting and verification commands use the archived cohort summaries by default. Aggregating newly generated runs into the corresponding summary CSV format is a separate step and is not automated by the supplied commands.
+
+See the [README](README.md) for setup instructions, analysis commands, and the source mapping for the included workflows.

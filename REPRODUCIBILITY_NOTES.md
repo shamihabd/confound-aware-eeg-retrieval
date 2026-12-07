@@ -6,7 +6,7 @@ The analysis code has been adapted from the original research notebooks into a s
 
 For reproducing the original Task 10 workflow, the optional `--pilot-dir` argument supports reuse of the Task 07 YAC/seed0 pilot results. Some LOSO recovery runs in Task 14 used BF16 precision. Numerical results from fresh training may vary with hardware, software versions, random seeds, and computational precision.
 
-The package has undergone syntax checks, numerical verification, and synthetic protocol testing. A complete 18-participant retraining has not been performed following the conversion to the standalone package.
+The package has undergone syntax checks, numerical verification, and synthetic protocol testing. Numerical verification is based on archived experimental results rather than fresh model training.
 
 Archived summaries support verification of the reported numerical results. Fresh training and evaluation require the original [ZuCo 2.0 data](https://osf.io/2urht/), frozen sentence encoder, and specified software dependencies. Exact reconstruction of the original trial-level predictions would require the corresponding archived embeddings and trained checkpoints or saved score matrices, which are not bundled in this repository.
 
